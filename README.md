@@ -93,7 +93,7 @@ cargo test
 
 ## Contributing
 
-Found a bug or have an idea? Open an issue or submit a pull request. See [CONTRIBUTING.md](CONTRIBUTING.md) to get started.
+Found a bug or have an idea? Open an issue or submit a pull request. See [Contributing Guide](CONTRIBUTING.md) to get started.
 
 ## License
 
