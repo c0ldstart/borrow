@@ -2,3 +2,6 @@
 name = "borrow"
 version = "0.1.0"
 edition = "2021"
+description = "Explore Rust ownership and borrowing interactively"
+
+[dependencies]

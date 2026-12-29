@@ -1,60 +1,233 @@
-use std::io;
+use std::collections::BTreeMap;
+use std::io::{self, BufRead, Write};
 
-fn main() {
-    println!("Welcome to Borrow!");
-    println!("Type 'help' to see available commands.");
+#[derive(Debug, PartialEq)]
+enum Binding {
+    Owner(String),
+    Moved,
+    Shared(String),
+    Mutable(String),
+}
 
-    // Our two simulated owners start without values.
-    let mut a: Option<String> = None;
-    let mut b: Option<String> = None;
+#[derive(Default)]
+struct Lab {
+    bindings: BTreeMap<String, Binding>,
+}
 
-    loop {
-        let mut input = String::new();
+impl Lab {
+    fn new_name(&self, name: &str) -> Result<(), String> {
+        let mut chars = name.chars();
+        if !matches!(chars.next(), Some(c) if c.is_ascii_alphabetic() || c == '_')
+            || !chars.all(|c| c.is_ascii_alphanumeric() || c == '_')
+        {
+            return Err("Names must start with a letter or underscore and contain only letters, numbers, or underscores.".into());
+        }
+        if self.bindings.contains_key(name) {
+            return Err(format!("'{name}' already exists. Drop it first."));
+        }
+        Ok(())
+    }
 
-        io::stdin()
-            .read_line(&mut input)
-            .expect("Failed to read input");
+    fn owner(&self, name: &str) -> Result<&str, String> {
+        match self.bindings.get(name) {
+            Some(Binding::Owner(value)) => Ok(value),
+            Some(Binding::Moved) => Err(format!("'{name}' was moved and no longer owns a value.")),
+            Some(_) => Err(format!("'{name}' is a reference, not an owner.")),
+            None => Err(format!("'{name}' does not exist.")),
+        }
+    }
 
-        let command = input.trim();
-
-        match command {
-            "help" => {
-                println!("Available commands:");
-                println!("  set <text> - Store a value in a");
-                println!("  show       - Show a and b");
-                println!("  move       - Move the value from a to b");
-                println!("  help       - Show this message");
-                println!("  exit       - Close Borrow");
-            }
-
-            "show" => {
-                println!("a: {:?}", a);
-                println!("b: {:?}", b);
-            }
-
-            "move" => {
-                if a.is_some() {
-                    b = a.take();
-                    println!("Moved the value from a to b.");
-                } else {
-                    println!("Nothing to move: a is empty.");
-                }
-            }
-
-            "exit" => {
-                println!("See you later!");
-                break;
-            }
-
-            _ => {
-                if let Some(text) = command.strip_prefix("set ") {
-                    a = Some(text.to_string());
-                    println!("Value stored in a!");
-                } else {
-                    println!("Unknown command: {}", command);
-                    println!("Type 'help' to see available commands.");
-                }
+    fn loans(&self, owner: &str) -> (usize, bool) {
+        let mut shared = 0;
+        let mut mutable = false;
+        for binding in self.bindings.values() {
+            match binding {
+                Binding::Shared(target) if target == owner => shared += 1,
+                Binding::Mutable(target) if target == owner => mutable = true,
+                _ => {}
             }
         }
+        (shared, mutable)
+    }
+
+    fn run(&mut self, line: &str) -> String {
+        let mut words = line.split_whitespace();
+        let Some(op) = words.next() else {
+            return String::new();
+        };
+        let args: Vec<&str> = words.collect();
+        let result = match (op, args.as_slice()) {
+            ("set", [name, rest @ ..]) if !rest.is_empty() => self.set(name, &rest.join(" ")),
+            ("move", [from, to]) => self.move_value(from, to),
+            ("borrow", [owner, name]) => self.borrow(owner, name, false),
+            ("borrow_mut", [owner, name]) => self.borrow(owner, name, true),
+            ("write", [name, rest @ ..]) if !rest.is_empty() => self.write(name, &rest.join(" ")),
+            ("drop", [name]) => self.drop_binding(name),
+            ("show", [name]) => self.show(name),
+            ("state", []) => Ok(self.state()),
+            ("help", []) => Ok(HELP.into()),
+            _ => Err("Unknown command or wrong arguments. Type 'help' for usage.".into()),
+        };
+        result.unwrap_or_else(|error| format!("Error: {error}"))
+    }
+
+    fn set(&mut self, name: &str, value: &str) -> Result<String, String> {
+        self.new_name(name)?;
+        self.bindings
+            .insert(name.into(), Binding::Owner(value.into()));
+        Ok(format!("'{name}' owns {value:?}."))
+    }
+
+    fn move_value(&mut self, from: &str, to: &str) -> Result<String, String> {
+        self.new_name(to)?;
+        self.owner(from)?;
+        if self.loans(from) != (0, false) {
+            return Err(format!("Cannot move '{from}' while it is borrowed."));
+        }
+        let value = self.bindings.insert(from.into(), Binding::Moved).unwrap();
+        self.bindings.insert(to.into(), value);
+        Ok(format!("Moved ownership from '{from}' to '{to}'."))
+    }
+
+    fn borrow(&mut self, owner: &str, name: &str, mutable: bool) -> Result<String, String> {
+        self.new_name(name)?;
+        self.owner(owner)?;
+        let (shared, exclusive) = self.loans(owner);
+        if exclusive || (mutable && shared > 0) {
+            return Err(format!(
+                "Cannot borrow '{owner}' while conflicting references exist."
+            ));
+        }
+        let binding = if mutable {
+            Binding::Mutable(owner.into())
+        } else {
+            Binding::Shared(owner.into())
+        };
+        self.bindings.insert(name.into(), binding);
+        Ok(format!(
+            "'{name}' is a {} reference to '{owner}'.",
+            if mutable { "mutable" } else { "shared" }
+        ))
+    }
+
+    fn write(&mut self, name: &str, value: &str) -> Result<String, String> {
+        let owner = match self.bindings.get(name) {
+            Some(Binding::Mutable(owner)) => owner.clone(),
+            Some(_) => return Err(format!("'{name}' is not a mutable reference.")),
+            None => return Err(format!("'{name}' does not exist.")),
+        };
+        self.bindings
+            .insert(owner.clone(), Binding::Owner(value.into()));
+        Ok(format!("Updated '{owner}' through '{name}'."))
+    }
+
+    fn drop_binding(&mut self, name: &str) -> Result<String, String> {
+        if !self.bindings.contains_key(name) {
+            return Err(format!("'{name}' does not exist."));
+        }
+        if self.loans(name) != (0, false) {
+            return Err(format!("Cannot drop '{name}' while it is borrowed."));
+        }
+        self.bindings.remove(name);
+        Ok(format!("Dropped '{name}'."))
+    }
+
+    fn show(&self, name: &str) -> Result<String, String> {
+        match self.bindings.get(name) {
+            Some(Binding::Owner(value)) => {
+                if self.loans(name).1 {
+                    return Err(format!(
+                        "Cannot read '{name}' directly while it is mutably borrowed."
+                    ));
+                }
+                Ok(format!("{name} owns {value:?}"))
+            }
+            Some(Binding::Moved) => Err(format!("'{name}' was moved and no longer owns a value.")),
+            Some(Binding::Shared(owner)) | Some(Binding::Mutable(owner)) => Ok(format!(
+                "{name} refers to {owner}: {:?}",
+                self.owner(owner)?
+            )),
+            None => Err(format!("'{name}' does not exist.")),
+        }
+    }
+
+    fn state(&self) -> String {
+        if self.bindings.is_empty() {
+            return "No bindings yet. Try: set a hello".into();
+        }
+        self.bindings
+            .iter()
+            .map(|(name, binding)| match binding {
+                Binding::Owner(value) => format!("{name}: owner of {value:?}"),
+                Binding::Moved => format!("{name}: moved"),
+                Binding::Shared(owner) => format!("{name}: shared reference -> {owner}"),
+                Binding::Mutable(owner) => format!("{name}: mutable reference -> {owner}"),
+            })
+            .collect::<Vec<_>>()
+            .join("\n")
+    }
+}
+
+const HELP: &str = "Commands:\n  set <name> <text>          Create an owned string\n  move <owner> <new>         Move a value\n  borrow <owner> <ref>       Create a shared reference\n  borrow_mut <owner> <ref>   Create a mutable reference\n  write <ref> <text>         Change a value through a mutable reference\n  show <name>                Read a value\n  drop <name>                Remove a binding or end a borrow\n  state                      Display all bindings\n  help                       Show commands\n  exit                       Quit";
+
+fn main() -> io::Result<()> {
+    println!("Borrow - explore ownership, one command at a time.\nType 'help' to get started.");
+    let stdin = io::stdin();
+    let mut input = stdin.lock();
+    let mut lab = Lab::default();
+    loop {
+        print!("borrow> ");
+        io::stdout().flush()?;
+        let mut line = String::new();
+        if input.read_line(&mut line)? == 0 {
+            println!();
+            break;
+        }
+        if line.trim() == "exit" {
+            println!("See you later!");
+            break;
+        }
+        let output = lab.run(&line);
+        if !output.is_empty() {
+            println!("{output}");
+        }
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn moves_disable_old_owner() {
+        let mut lab = Lab::default();
+        lab.run("set a hello");
+        lab.run("move a b");
+        assert!(lab.run("show a").contains("was moved"));
+        assert_eq!(lab.run("show b"), "b owns \"hello\"");
+    }
+    #[test]
+    fn loans_block_conflicts_and_end_when_dropped() {
+        let mut lab = Lab::default();
+        lab.run("set a hello");
+        lab.run("borrow a r");
+        assert!(lab.run("move a b").starts_with("Error:"));
+        assert!(lab.run("borrow_mut a m").starts_with("Error:"));
+        lab.run("drop r");
+        lab.run("borrow_mut a m");
+        assert!(lab.run("show a").starts_with("Error:"));
+        lab.run("write m updated");
+        assert!(lab.run("show m").contains("updated"));
+        lab.run("drop m");
+        assert!(lab.run("show a").contains("updated"));
+    }
+    #[test]
+    fn failed_move_preserves_both_values() {
+        let mut lab = Lab::default();
+        lab.run("set a one");
+        lab.run("set b two");
+        assert!(lab.run("move a b").starts_with("Error:"));
+        assert!(lab.run("show a").contains("one"));
+        assert!(lab.run("show b").contains("two"));
     }
 }
