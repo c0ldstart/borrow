@@ -1,29 +1,96 @@
 # Borrow
 
-An interactive Rust program for exploring ownership and borrowing.
+**Learn Rust ownership and borrowing by trying things out.**
 
-## Run
+Borrow is an interactive command-line tool that lets you create values, move them, and experiment with shared and mutable references. See what happens as you go, right in your terminal.
 
-Install Rust and Cargo, then run `cargo run`. Type `help` for commands.
+## Get started
+
+You'll need [Rust and Cargo](https://www.rust-lang.org/tools/install) installed.
+
+```bash
+git clone https://github.com/c0ldstart/borrow.git
+cd borrow
+cargo run
+```
+
+Type `help` to see the commands, or follow the example below.
+
+## Try it out
+
+Create a value, borrow it, and try to move it:
 
 ```text
 borrow> set a hello
+'a' owns "hello".
+
 borrow> borrow a r
+'r' is a shared reference to 'a'.
+
 borrow> move a b
 Error: Cannot move 'a' while it is borrowed.
+```
+
+The move is blocked because `r` still borrows `a`. Drop the reference, then try again:
+
+```text
 borrow> drop r
+Dropped 'r'.
+
 borrow> move a b
+Moved ownership from 'a' to 'b'.
+
 borrow> state
 a: moved
 b: owner of "hello"
 ```
 
-Try `borrow_mut b ref`, `write ref new value`, `show ref`, and `drop ref` to explore mutable borrowing.
+After the move, `b` owns the value and `a` is marked as moved.
 
-## How it works
+## Commands
 
-The `Lab` stores named bindings in a map. Each binding owns a string, is marked moved, or represents a shared or mutable reference. Commands check the model's rules before updating the map; `drop` explicitly ends a reference. Values are text after the name, with whitespace normalized.
+| Command | What it does |
+| --- | --- |
+| `set <name> <text>` | Create a named string value. |
+| `move <owner> <new>` | Move a value to a new owner. |
+| `borrow <owner> <ref>` | Create a shared reference. |
+| `borrow_mut <owner> <ref>` | Create a mutable reference. |
+| `write <ref> <text>` | Update a value through a mutable reference. |
+| `show <name>` | Show the value owned or referenced by a name. |
+| `drop <name>` | Remove a binding or end a reference. |
+| `state` | Show all bindings and their status. |
+| `help` | Show the command list. |
+| `exit` | Leave Borrow. |
 
-This is a simplified teaching model, not a Rust interpreter or compiler. Rust checks borrowing at compile time and supports scopes, non-lexical lifetimes, and other behavior outside this model. `state` is a diagnostic view, so it can show values during mutable borrows.
+Names start with a letter or underscore and can contain letters, numbers, and underscores. Values are text; extra whitespace between words is normalized.
 
-Run `cargo test` to check the core behavior.
+## Try mutable borrowing
+
+```text
+borrow> set message hello
+borrow> borrow_mut message edit
+borrow> write edit hello Rust
+borrow> show edit
+edit refers to message: "hello Rust"
+borrow> drop edit
+borrow> show message
+message owns "hello Rust"
+```
+
+While the mutable reference exists, Borrow blocks direct reads through the owner and conflicting references.
+
+## How close is this to Rust?
+
+Borrow is a **simplified teaching model**, not a Rust compiler or interpreter. It checks its rules while you enter commands; Rust's borrow checker works at compile time and handles scopes, lifetimes, and many other cases.
+
+In Borrow, references stay active until you explicitly `drop` them. The `state` command is a diagnostic view, so it can display values even when a mutable reference exists.
+
+## Run the tests
+
+```bash
+cargo test
+```
+
+## Contributing
+
+Found a bug or have an idea for making ownership easier to understand? Open an issue or submit a pull request.
