@@ -97,4 +97,4 @@ Found a bug or have an idea? Open an issue or submit a pull request. See [Contri
 
 ## License
 
-[MIT](LICENSE)
+Licensed under the [MIT License](LICENSE), so you can use, modify, and share Borrow with attribution.
