@@ -2,7 +2,7 @@ use std::io;
 
 fn main() {
     println!("Welcome to Borrow!");
-    println!("Type a command, or type 'exit' to quit.");
+    println!("Type 'help' to see available commands.");
 
     loop {
         let mut input = String::new();
@@ -13,11 +13,20 @@ fn main() {
 
         let command = input.trim();
 
-        if command == "exit" {
-            println!("See you later!");
-            break;
+        match command {
+            "help" => {
+                println!("Available commands:");
+                println!("  help  - Show this message");
+                println!("  exit  - Close Borrow");
+            }
+            "exit" => {
+                println!("See you later!");
+                break;
+            }
+            _ => {
+                println!("Unknown command: {}", command);
+                println!("Type 'help' to see available commands.");
+            }
         }
-
-        println!("You entered: {}", command);
     }
 }
