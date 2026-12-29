@@ -93,4 +93,4 @@ cargo test
 
 ## Contributing
 
-Found a bug or have an idea for making ownership easier to understand? Open an issue or submit a pull request.
+Found a bug or have an idea? Open an issue or submit a pull request. See [CONTRIBUTING.md](CONTRIBUTING.md) to get started.
