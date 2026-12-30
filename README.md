@@ -1,5 +1,5 @@
-
-<img src="assets/borrow-logo-vector.svg" alt="Borrow logo" width="180">
+<p align="center">
+<img src="assets/borrow-logo-white.svg" alt="Borrow logo" width="250">
     
 <h1 align="center">Borrow</h1>
 
