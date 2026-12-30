@@ -41,13 +41,14 @@ Dropped 'r'.
 
 borrow> move a b
 Moved ownership from 'a' to 'b'.
+Rust equivalent: let b = a;
 
 borrow> state
 a: moved
 b: owner of "hello"
 ```
 
-After the move, `b` owns the value and `a` is marked as moved.
+After the move, `b` owns the value and `a` is marked as moved. Borrow also shows the equivalent Rust statement. Some names accepted by Borrow are Rust keywords; for those, it won't display an invalid Rust statement.
 
 ## Commands
 

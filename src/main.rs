@@ -14,6 +14,65 @@ struct Lab {
     bindings: BTreeMap<String, Binding>,
 }
 
+// Borrow allows some names that are Rust keywords. Avoid presenting those as valid Rust code.
+fn is_rust_identifier(name: &str) -> bool {
+    name != "_"
+        && !matches!(
+            name,
+            "as" | "break"
+                | "const"
+                | "continue"
+                | "crate"
+                | "else"
+                | "enum"
+                | "extern"
+                | "false"
+                | "fn"
+                | "for"
+                | "if"
+                | "impl"
+                | "in"
+                | "let"
+                | "loop"
+                | "match"
+                | "mod"
+                | "move"
+                | "mut"
+                | "pub"
+                | "ref"
+                | "return"
+                | "self"
+                | "Self"
+                | "static"
+                | "struct"
+                | "super"
+                | "trait"
+                | "true"
+                | "type"
+                | "unsafe"
+                | "use"
+                | "where"
+                | "while"
+                | "async"
+                | "await"
+                | "dyn"
+                | "abstract"
+                | "become"
+                | "box"
+                | "do"
+                | "final"
+                | "macro"
+                | "override"
+                | "priv"
+                | "typeof"
+                | "unsized"
+                | "virtual"
+                | "yield"
+                | "try"
+                | "gen"
+        )
+}
+
 impl Lab {
     fn new_name(&self, name: &str) -> Result<(), String> {
         let mut chars = name.chars();
@@ -107,7 +166,14 @@ impl Lab {
         }
         let value = self.bindings.insert(from.into(), Binding::Moved).unwrap();
         self.bindings.insert(to.into(), value);
-        Ok(format!("Moved ownership from '{from}' to '{to}'."))
+        let explanation = if is_rust_identifier(from) && is_rust_identifier(to) {
+            format!("Rust equivalent: let {to} = {from};")
+        } else {
+            "Rust equivalent unavailable: use names that are valid Rust identifiers.".to_string()
+        };
+        Ok(format!(
+            "Moved ownership from '{from}' to '{to}'.\n{explanation}"
+        ))
     }
 
     fn borrow(&mut self, owner: &str, name: &str, mutable: bool) -> Result<String, String> {
@@ -254,7 +320,31 @@ mod tests {
         lab.run("drop first");
         assert!(lab.run("move a b").contains("'second' (shared)"));
         lab.run("drop second");
-        assert_eq!(lab.run("move a b"), "Moved ownership from 'a' to 'b'.");
+        assert_eq!(
+            lab.run("move a b"),
+            "Moved ownership from 'a' to 'b'.\nRust equivalent: let b = a;"
+        );
+    }
+
+    #[test]
+    fn successful_move_explains_rust_code_and_preserves_ownership() {
+        let mut lab = Lab::default();
+        lab.run("set message hello");
+        assert_eq!(
+            lab.run("move message greeting"),
+            "Moved ownership from 'message' to 'greeting'.\nRust equivalent: let greeting = message;"
+        );
+        assert!(lab.run("show message").contains("was moved"));
+        assert_eq!(lab.run("show greeting"), "greeting owns \"hello\"");
+    }
+
+    #[test]
+    fn keyword_names_do_not_produce_invalid_rust_code() {
+        let mut lab = Lab::default();
+        lab.run("set type hello");
+        let output = lab.run("move type result");
+        assert!(output.contains("Rust equivalent unavailable"));
+        assert!(!output.contains("let result = type;"));
     }
 
     #[test]
