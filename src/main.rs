@@ -81,8 +81,29 @@ impl Lab {
     fn move_value(&mut self, from: &str, to: &str) -> Result<String, String> {
         self.new_name(to)?;
         self.owner(from)?;
-        if self.loans(from) != (0, false) {
-            return Err(format!("Cannot move '{from}' while it is borrowed."));
+        let references: Vec<(&str, &str)> = self
+            .bindings
+            .iter()
+            .filter_map(|(name, binding)| match binding {
+                Binding::Shared(owner) if owner == from => Some((name.as_str(), "shared")),
+                Binding::Mutable(owner) if owner == from => Some((name.as_str(), "mutable")),
+                _ => None,
+            })
+            .collect();
+        if !references.is_empty() {
+            let active = references
+                .iter()
+                .map(|(name, kind)| format!("'{name}' ({kind})"))
+                .collect::<Vec<_>>()
+                .join(", ");
+            let steps = references
+                .iter()
+                .map(|(name, _)| format!("drop {name}"))
+                .collect::<Vec<_>>()
+                .join(", then ");
+            return Err(format!(
+                "Cannot move '{from}' while it is borrowed.\nActive references: {active}.\nReferences must end before the owner can move. Run {steps}, then try again."
+            ));
         }
         let value = self.bindings.insert(from.into(), Binding::Moved).unwrap();
         self.bindings.insert(to.into(), value);
@@ -221,6 +242,32 @@ mod tests {
         lab.run("drop m");
         assert!(lab.run("show a").contains("updated"));
     }
+    #[test]
+    fn move_error_names_every_shared_reference_and_explains_how_to_continue() {
+        let mut lab = Lab::default();
+        lab.run("set a hello");
+        lab.run("borrow a first");
+        lab.run("borrow a second");
+        let error = lab.run("move a b");
+        assert!(error.contains("'first' (shared), 'second' (shared)"));
+        assert!(error.contains("drop first, then drop second"));
+        lab.run("drop first");
+        assert!(lab.run("move a b").contains("'second' (shared)"));
+        lab.run("drop second");
+        assert_eq!(lab.run("move a b"), "Moved ownership from 'a' to 'b'.");
+    }
+
+    #[test]
+    fn move_error_identifies_mutable_reference() {
+        let mut lab = Lab::default();
+        lab.run("set a hello");
+        lab.run("borrow_mut a editor");
+        let error = lab.run("move a b");
+        assert!(error.contains("'editor' (mutable)"));
+        assert!(error.contains("drop editor"));
+        assert_eq!(lab.run("show editor"), "editor refers to a: \"hello\"");
+    }
+
     #[test]
     fn failed_move_preserves_both_values() {
         let mut lab = Lab::default();

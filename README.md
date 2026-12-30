@@ -29,6 +29,8 @@ borrow> borrow a r
 
 borrow> move a b
 Error: Cannot move 'a' while it is borrowed.
+Active references: 'r' (shared).
+References must end before the owner can move. Run drop r, then try again.
 ```
 
 The move is blocked because `r` still borrows `a`. Drop the reference, then try again:
