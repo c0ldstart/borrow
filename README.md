@@ -157,3 +157,8 @@ Found a bug or have an idea? Open an issue or submit a pull request. See [Contri
 ## License
 
 Licensed under the [MIT License](LICENSE), so you can use, modify, and share Borrow with attribution.
+
+
+<hr>
+
+<p align="center"><em>Thanks for checking out Borrow.</em></p>
