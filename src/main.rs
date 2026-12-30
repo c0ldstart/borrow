@@ -1,4 +1,5 @@
 mod app;
+mod challenges;
 mod commands;
 mod lab;
 mod lessons;

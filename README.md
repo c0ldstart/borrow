@@ -41,6 +41,19 @@ lesson mutable
 
 Each lesson guides you through short exercises in a separate practice space, so your regular values stay safe. Type `state` to inspect the lesson's current state or `lesson stop` to leave early. Progress is kept for the current lesson session only.
 
+## Interactive challenges
+
+Put what you've learned into practice without being told the answer first:
+
+```text
+challenge ownership
+challenge move
+challenge shared
+challenge mutable
+```
+
+Type `challenge` to see the list. Each challenge starts with its own practice space and checks your actions. Use `hint` for a clue, `state` to inspect your workspace, or `challenge stop` to leave early. Your regular workspace stays unchanged.
+
 ## Try it out
 
 Create a value, borrow it, and try to move it:
@@ -110,6 +123,10 @@ Mutable references appear under their owner too. The display is a diagnostic vie
 | `lesson` | List the guided lessons. |
 | `lesson <topic>` | Start a lesson: `ownership`, `moves`, `shared`, or `mutable`. |
 | `lesson stop` | Leave the current lesson. |
+| `challenge` | List the interactive challenges. |
+| `challenge <topic>` | Start an ownership, move, shared, or mutable challenge. |
+| `challenge stop` | Leave the current challenge. |
+| `hint` | Get a clue during a challenge. |
 | `help` | Show the command list. |
 | `exit` | Leave Borrow. |
 
@@ -143,6 +160,7 @@ In Borrow, references stay active until you explicitly `drop` them. The `state` 
 - `src/commands.rs` parses commands for the simulator.
 - `src/lab.rs` models values, ownership, and references.
 - `src/lessons.rs` contains the guided lessons.
+- `src/challenges.rs` contains the interactive challenges.
 - `src/terminal.rs` escapes control characters before output is printed.
 
 ## Run the tests

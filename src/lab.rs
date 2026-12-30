@@ -221,6 +221,24 @@ impl Lab {
         }
     }
 
+    pub(crate) fn owns_value(&self, name: &str, value: &str) -> bool {
+        matches!(self.bindings.get(name), Some(Binding::Owner(current)) if current == value)
+    }
+
+    pub(crate) fn was_moved(&self, name: &str) -> bool {
+        matches!(self.bindings.get(name), Some(Binding::Moved))
+    }
+
+    pub(crate) fn has_shared_reference(&self, owner: &str) -> bool {
+        self.bindings
+            .values()
+            .any(|binding| matches!(binding, Binding::Shared(target) if target == owner))
+    }
+
+    pub(crate) fn is_mutable_reference_to(&self, name: &str, owner: &str) -> bool {
+        matches!(self.bindings.get(name), Some(Binding::Mutable(target)) if target == owner)
+    }
+
     pub(crate) fn state(&self) -> String {
         if self.bindings.is_empty() {
             return "No bindings yet. Try: set a hello".into();
