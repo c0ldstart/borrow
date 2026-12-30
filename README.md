@@ -5,7 +5,7 @@
 <h1 align="center">Borrow</h1>
 
 
-<p align="center"><em>Learn Rust ownership and borrowing by trying things out.</em></p>
+<p align="center"><em>Learn Rust ownership and borrowing.</em></p>
 
 <p align="center">
   An interactive Rust playground for exploring ownership, moves, and references, right from your terminal.
