@@ -2,6 +2,7 @@ mod app;
 mod commands;
 mod lab;
 mod lessons;
+mod terminal;
 
 use std::io::{self, BufRead, Write};
 
@@ -26,7 +27,7 @@ fn main() -> io::Result<()> {
         }
         let output = app.run(&line);
         if !output.is_empty() {
-            println!("{output}");
+            println!("{}", terminal::escape_controls(&output));
         }
     }
     Ok(())

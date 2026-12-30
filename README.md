@@ -143,6 +143,7 @@ In Borrow, references stay active until you explicitly `drop` them. The `state` 
 - `src/commands.rs` parses commands for the simulator.
 - `src/lab.rs` models values, ownership, and references.
 - `src/lessons.rs` contains the guided lessons.
+- `src/terminal.rs` escapes control characters before output is printed.
 
 ## Run the tests
 
