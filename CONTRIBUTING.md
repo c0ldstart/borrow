@@ -30,6 +30,8 @@ cargo fmt
 cargo test
 ```
 
+GitHub Actions also checks formatting and runs the tests for pull requests and pushes to `main`. To check formatting without changing files, run `cargo fmt --all -- --check`.
+
 For changes to commands or ownership rules, add or update tests where useful. Update the README if the way people use Borrow changes.
 
 Borrow is a simplified teaching model, so describe any differences from real Rust behavior clearly.
