@@ -1,5 +1,7 @@
-# Borrow
 
+<img src="assets/borrow-logo-vector.svg" alt="Borrow logo" width="180">
+    
+<h1 align="center">Borrow</h1>
 
 
 **Learn Rust ownership and borrowing by trying things out.**
