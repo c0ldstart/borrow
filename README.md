@@ -16,7 +16,20 @@ cargo run
 
 Type `help` to see the commands, or follow the example below.
 
-## Guided lessons\n\nType `lesson` to see the available lessons, then choose one:\n\n```text\nlesson ownership\nlesson moves\nlesson shared\nlesson mutable\n```\n\nEach lesson guides you through short exercises in a separate practice space, so your regular values stay safe. Type `state` to inspect the lesson's current state or `lesson stop` to leave early. Progress is kept for the current lesson session only.\n\n## Try it out
+## Guided lessons
+
+Type `lesson` to see the available lessons, then choose one:
+
+```text
+lesson ownership
+lesson moves
+lesson shared
+lesson mutable
+```
+
+Each lesson guides you through short exercises in a separate practice space, so your regular values stay safe. Type `state` to inspect the lesson's current state or `lesson stop` to leave early. Progress is kept for the current lesson session only.
+
+## Try it out
 
 Create a value, borrow it, and try to move it:
 
@@ -44,11 +57,31 @@ Moved ownership from 'a' to 'b'.
 Rust equivalent: let b = a;
 
 borrow> state
-a: moved
-b: owner of "hello"
+Owners:
+  b = "hello"
+
+Moved:
+  a (no longer owns a value)
 ```
 
 After the move, `b` owns the value and `a` is marked as moved. Borrow also shows the equivalent Rust statement. Some names accepted by Borrow are Rust keywords; for those, it won't display an invalid Rust statement.
+
+## Visualize references
+
+The `state` command groups references under their owner. For example:
+
+```text
+borrow> set message hello
+borrow> borrow message first
+borrow> borrow message second
+borrow> state
+Owners:
+  message = "hello"
+    - first (shared reference)
+    - second (shared reference)
+```
+
+Mutable references appear under their owner too. The display is a diagnostic view, so it can show a value while a mutable reference is active.
 
 ## Commands
 
@@ -62,7 +95,10 @@ After the move, `b` owns the value and `a` is marked as moved. Borrow also shows
 | `show <name>` | Show the value owned or referenced by a name. |
 | `drop <name>` | Remove a binding or end a reference. |
 | `state` | Show all bindings and their status. |
-| `lesson` | List the guided lessons. |\n| `lesson <topic>` | Start a lesson: `ownership`, `moves`, `shared`, or `mutable`. |\n| `lesson stop` | Leave the current lesson. |\n| `help` | Show the command list. |
+| `lesson` | List the guided lessons. |
+| `lesson <topic>` | Start a lesson: `ownership`, `moves`, `shared`, or `mutable`. |
+| `lesson stop` | Leave the current lesson. |
+| `help` | Show the command list. |
 | `exit` | Leave Borrow. |
 
 Names start with a letter or underscore and can contain letters, numbers, and underscores. Values are text; extra whitespace between words is normalized.

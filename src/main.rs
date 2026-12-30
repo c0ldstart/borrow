@@ -244,16 +244,56 @@ impl Lab {
         if self.bindings.is_empty() {
             return "No bindings yet. Try: set a hello".into();
         }
-        self.bindings
+
+        let mut lines = Vec::new();
+        let owners: Vec<_> = self
+            .bindings
             .iter()
-            .map(|(name, binding)| match binding {
-                Binding::Owner(value) => format!("{name}: owner of {value:?}"),
-                Binding::Moved => format!("{name}: moved"),
-                Binding::Shared(owner) => format!("{name}: shared reference -> {owner}"),
-                Binding::Mutable(owner) => format!("{name}: mutable reference -> {owner}"),
+            .filter_map(|(name, binding)| {
+                if let Binding::Owner(value) = binding {
+                    Some((name, value))
+                } else {
+                    None
+                }
             })
-            .collect::<Vec<_>>()
-            .join("\n")
+            .collect();
+
+        if !owners.is_empty() {
+            lines.push("Owners:".to_string());
+            for (name, value) in owners {
+                lines.push(format!("  {name} = {value:?}"));
+                for (reference, binding) in &self.bindings {
+                    let kind = match binding {
+                        Binding::Shared(owner) if owner == name => "shared",
+                        Binding::Mutable(owner) if owner == name => "mutable",
+                        _ => continue,
+                    };
+                    lines.push(format!("    - {reference} ({kind} reference)"));
+                }
+            }
+        }
+
+        let moved: Vec<_> = self
+            .bindings
+            .iter()
+            .filter_map(|(name, binding)| {
+                if matches!(binding, Binding::Moved) {
+                    Some(name)
+                } else {
+                    None
+                }
+            })
+            .collect();
+        if !moved.is_empty() {
+            if !lines.is_empty() {
+                lines.push(String::new());
+            }
+            lines.push("Moved:".to_string());
+            for name in moved {
+                lines.push(format!("  {name} (no longer owns a value)"));
+            }
+        }
+        lines.join("\n")
     }
 }
 
@@ -357,6 +397,36 @@ mod tests {
         app.run("set book rust");
         assert!(app.run("show book").contains("Lesson complete"));
         assert_eq!(app.run("show saved"), "saved owns \"hello\"");
+    }
+
+    #[test]
+    fn state_groups_multiple_references_with_their_owner() {
+        let mut lab = Lab::default();
+        lab.run("set a hello");
+        lab.run("set other world");
+        lab.run("borrow a first");
+        lab.run("borrow a second");
+        lab.run("borrow_mut other edit");
+        assert_eq!(
+            lab.run("state"),
+            "Owners:\n  a = \"hello\"\n    - first (shared reference)\n    - second (shared reference)\n  other = \"world\"\n    - edit (mutable reference)"
+        );
+    }
+
+    #[test]
+    fn state_displays_moved_bindings_and_current_owners() {
+        let mut lab = Lab::default();
+        lab.run("set a hello");
+        lab.run("move a b");
+        assert_eq!(
+            lab.run("state"),
+            "Owners:\n  b = \"hello\"\n\nMoved:\n  a (no longer owns a value)"
+        );
+    }
+
+    #[test]
+    fn empty_state_suggests_a_starting_command() {
+        assert_eq!(Lab::default().state(), "No bindings yet. Try: set a hello");
     }
 
     #[test]
