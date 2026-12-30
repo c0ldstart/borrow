@@ -7,7 +7,7 @@ Thanks for helping make Rust ownership easier to learn! Bug fixes, documentation
 1. Fork the repository on GitHub and clone your fork:
 
    ```bash
-   git clone https://github.com/YOUR-USERNAME/borrow.git
+   git clone https://github.com/c0ldstart/borrow.git
    cd borrow
    ```
 
