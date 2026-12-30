@@ -16,7 +16,7 @@ cargo run
 
 Type `help` to see the commands, or follow the example below.
 
-## Try it out
+## Guided lessons\n\nType `lesson` to see the available lessons, then choose one:\n\n```text\nlesson ownership\nlesson moves\nlesson shared\nlesson mutable\n```\n\nEach lesson guides you through short exercises in a separate practice space, so your regular values stay safe. Type `state` to inspect the lesson's current state or `lesson stop` to leave early. Progress is kept for the current lesson session only.\n\n## Try it out
 
 Create a value, borrow it, and try to move it:
 
@@ -62,7 +62,7 @@ After the move, `b` owns the value and `a` is marked as moved. Borrow also shows
 | `show <name>` | Show the value owned or referenced by a name. |
 | `drop <name>` | Remove a binding or end a reference. |
 | `state` | Show all bindings and their status. |
-| `help` | Show the command list. |
+| `lesson` | List the guided lessons. |\n| `lesson <topic>` | Start a lesson: `ownership`, `moves`, `shared`, or `mutable`. |\n| `lesson stop` | Leave the current lesson. |\n| `help` | Show the command list. |
 | `exit` | Leave Borrow. |
 
 Names start with a letter or underscore and can contain letters, numbers, and underscores. Values are text; extra whitespace between words is normalized.
