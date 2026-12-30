@@ -161,4 +161,4 @@ Licensed under the [MIT License](LICENSE), so you can use, modify, and share Bor
 
 <hr>
 
-<p align="center"><em>Thanks for checking out Borrow.</em></p>
+<p align="left"><em>Thanks for checking out Borrow.</em></p>
