@@ -1,4 +1,4 @@
-use super::Lab;
+use crate::lab::Lab;
 
 struct Step {
     prompt: &'static str,
@@ -242,6 +242,6 @@ mod tests {
         assert!(!done);
         assert!(output.contains("Try: set book rust"));
         assert_eq!(lesson.step, 0);
-        assert!(lesson.lab.bindings.is_empty());
+        assert_eq!(lesson.lab.state(), "No bindings yet. Try: set a hello");
     }
 }

@@ -124,6 +124,14 @@ Borrow is a **simplified teaching model**, not a Rust compiler or interpreter. I
 
 In Borrow, references stay active until you explicitly `drop` them. The `state` command is a diagnostic view, so it can display values even when a mutable reference exists.
 
+## Project structure
+
+- `src/main.rs` starts the terminal interface.
+- `src/app.rs` routes commands and manages lesson sessions.
+- `src/commands.rs` parses commands for the simulator.
+- `src/lab.rs` models values, ownership, and references.
+- `src/lessons.rs` contains the guided lessons.
+
 ## Run the tests
 
 ```bash

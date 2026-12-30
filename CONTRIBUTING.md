@@ -17,7 +17,7 @@ Thanks for helping make Rust ownership easier to learn! Bug fixes, documentation
    git switch -c your-branch-name
    ```
 
-3. Make your changes. The Rust code and its tests are in `src/main.rs`.
+3. Make your changes. The Rust code and its tests are in `src/`. See the project structure in the README for a guide to the modules.
 
 You'll need [Rust and Cargo](https://www.rust-lang.org/tools/install) installed. Run the program with `cargo run`.
 
