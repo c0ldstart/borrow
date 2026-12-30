@@ -14,7 +14,7 @@ cd borrow
 cargo run
 ```
 
-Type `help` to see the commands, or follow the example below.
+Type `help` to see the commands.
 
 ## Guided lessons
 
