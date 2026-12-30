@@ -1,8 +1,15 @@
 # Borrow
 
+
+
 **Learn Rust ownership and borrowing by trying things out.**
 
 Borrow is an interactive command-line tool that lets you create values, move them, and experiment with shared and mutable references. See what happens as you go, right in your terminal.
+<p align="left">
+  <img src="https://img.shields.io/badge/Rust-DEA584?style=plastic&logo=rust&logoColor=black" alt="Rust">
+  <img src="https://img.shields.io/badge/MIT%20License-0078D4?style=plastic&logo=opensourceinitiative&logoColor=white" alt="MIT License">
+</p>
+
 
 ## Get started
 
