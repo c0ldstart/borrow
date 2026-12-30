@@ -155,6 +155,10 @@ cargo test
 
 Found a bug or have an idea? Open an issue or submit a pull request. See [Contributing Guide](CONTRIBUTING.md) to get started.
 
+## Security
+
+Found a security issue? Please see our [Security Policy](SECURITY.md) for reporting instructions.
+
 ## License
 
 Licensed under the [MIT License](LICENSE), so you can use, modify, and share Borrow with attribution.
