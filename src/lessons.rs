@@ -194,6 +194,10 @@ impl Lesson {
         self.lab.state()
     }
 
+    pub(crate) fn history(&self) -> String {
+        self.lab.history()
+    }
+
     // Returns the explanation and whether the lesson has finished.
     pub(crate) fn run(&mut self, input: &str) -> (String, bool) {
         let normalized = input.split_whitespace().collect::<Vec<_>>().join(" ");

@@ -16,11 +16,20 @@ impl Lab {
             ("drop", [name]) => self.drop_binding(name),
             ("show", [name]) => self.show(name),
             ("state", []) => Ok(self.state()),
+            ("history", []) => Ok(self.history()),
             ("help", []) => Ok(HELP.into()),
             _ => Err("Unknown command or wrong arguments. Type 'help' for usage.".into()),
         };
+        if matches!(op, "set" | "move" | "borrow" | "borrow_mut" | "write" | "drop") {
+            if let Ok(message) = &result {
+                // The first line describes the action; a move may also print Rust code.
+                if let Some(description) = message.lines().next() {
+                    self.record_action(description);
+                }
+            }
+        }
         result.unwrap_or_else(|error| format!("Error: {error}"))
     }
 }
 
-const HELP: &str = "Commands:\n  set <name> <text>          Create an owned string\n  move <owner> <new>         Move a value\n  borrow <owner> <ref>       Create a shared reference\n  borrow_mut <owner> <ref>   Create a mutable reference\n  write <ref> <text>         Change a value through a mutable reference\n  show <name>                Read a value\n  drop <name>                Remove a binding or end a borrow\n  state                      Display all bindings\n  lesson                     Explore guided lessons\n  challenge                  Explore interactive challenges\n  hint                       Get a clue during a challenge\n  help                       Show commands\n  exit                       Quit";
+const HELP: &str = "Commands:\n  set <name> <text>          Create an owned string\n  move <owner> <new>         Move a value\n  borrow <owner> <ref>       Create a shared reference\n  borrow_mut <owner> <ref>   Create a mutable reference\n  write <ref> <text>         Change a value through a mutable reference\n  show <name>                Read a value\n  drop <name>                Remove a binding or end a borrow\n  state                      Display all bindings\n  history                    Show successful actions\n  lesson                     Explore guided lessons\n  challenge                  Explore interactive challenges\n  hint                       Get a clue during a challenge\n  help                       Show commands\n  exit                       Quit";

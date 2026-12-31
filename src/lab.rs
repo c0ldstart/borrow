@@ -11,6 +11,7 @@ enum Binding {
 #[derive(Default)]
 pub(crate) struct Lab {
     bindings: BTreeMap<String, Binding>,
+    history: Vec<String>,
 }
 
 // Borrow allows some names that are Rust keywords. Avoid presenting those as valid Rust code.
@@ -239,6 +240,21 @@ impl Lab {
         matches!(self.bindings.get(name), Some(Binding::Mutable(target)) if target == owner)
     }
 
+    pub(crate) fn record_action(&mut self, description: &str) {
+        self.history.push(description.to_string());
+    }
+
+    pub(crate) fn history(&self) -> String {
+        if self.history.is_empty() {
+            return "No actions yet.".into();
+        }
+        let mut lines = vec!["Action history:".to_string()];
+        for (index, event) in self.history.iter().enumerate() {
+            lines.push(format!("{}. {event}", index + 1));
+        }
+        lines.join("\n")
+    }
+
     pub(crate) fn state(&self) -> String {
         if self.bindings.is_empty() {
             return "No bindings yet. Try: set a hello".into();
@@ -299,6 +315,23 @@ impl Lab {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn history_records_only_successful_changes_in_order() {
+        let mut lab = Lab::default();
+        assert_eq!(lab.run("history"), "No actions yet.");
+        lab.run("set message hello");
+        lab.run("borrow message reader");
+        lab.run("show reader");
+        lab.run("move message next");
+        lab.run("drop reader");
+        lab.run("move message next");
+        assert_eq!(
+            lab.run("history"),
+            "Action history:\n1. 'message' owns \"hello\".\n2. 'reader' is a shared reference to 'message'.\n3. Dropped 'reader'.\n4. Moved ownership from 'message' to 'next'."
+        );
+        assert!(!lab.run("history").contains("Rust equivalent"));
+    }
+
     #[test]
     fn state_groups_multiple_references_with_their_owner() {
         let mut lab = Lab::default();

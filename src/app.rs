@@ -85,6 +85,9 @@ impl App {
             if normalized == "state" {
                 return lesson.state();
             }
+            if normalized == "history" {
+                return lesson.history();
+            }
             let (output, finished) = lesson.run(&normalized);
             if finished {
                 self.lesson = None;
@@ -98,6 +101,27 @@ impl App {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn history_follows_the_active_workspace_without_advancing_lessons() {
+        let mut app = App::default();
+        app.run("set personal value");
+        app.run("lesson ownership");
+        assert_eq!(app.run("history"), "No actions yet.");
+        app.run("set book rust");
+        assert!(app.run("history").contains("'book' owns"));
+        assert!(app.run("show book").contains("Lesson complete"));
+        assert!(app.run("history").contains("'personal' owns"));
+        assert!(!app.run("history").contains("'book' owns"));
+
+        app.run("challenge mutable");
+        assert_eq!(app.run("history"), "No actions yet.");
+        app.run("borrow_mut message editor");
+        assert!(app.run("history").contains("'editor'"));
+        app.run("challenge stop");
+        assert!(app.run("history").contains("'personal' owns"));
+        assert!(!app.run("history").contains("'editor'"));
+    }
+
     #[test]
     fn challenge_is_isolated_from_regular_workspace() {
         let mut app = App::default();

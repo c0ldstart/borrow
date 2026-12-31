@@ -108,6 +108,25 @@ Owners:
 
 Mutable references appear under their owner too. The display is a diagnostic view, so it can show a value while a mutable reference is active.
 
+## Action history
+
+Type `history` to see successful changes in order:
+
+```text
+borrow> set message hello
+borrow> borrow message reader
+borrow> drop reader
+borrow> move message next
+borrow> history
+Action history:
+1. 'message' owns "hello".
+2. 'reader' is a shared reference to 'message'.
+3. Dropped 'reader'.
+4. Moved ownership from 'message' to 'next'.
+```
+
+Failed commands and read-only commands aren't added to the timeline. Each workspace has its own in-memory history: lessons and challenges use separate histories, which are discarded when they end. History is not saved after Borrow exits.
+
 ## Commands
 
 | Command | What it does |
@@ -120,6 +139,7 @@ Mutable references appear under their owner too. The display is a diagnostic vie
 | `show <name>` | Show the value owned or referenced by a name. |
 | `drop <name>` | Remove a binding or end a reference. |
 | `state` | Show all bindings and their status. |
+| `history` | Show successful actions in the current workspace. |
 | `lesson` | List the guided lessons. |
 | `lesson <topic>` | Start a lesson: `ownership`, `moves`, `shared`, or `mutable`. |
 | `lesson stop` | Leave the current lesson. |
