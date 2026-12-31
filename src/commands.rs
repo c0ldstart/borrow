@@ -20,7 +20,10 @@ impl Lab {
             ("help", []) => Ok(HELP.into()),
             _ => Err("Unknown command or wrong arguments. Type 'help' for usage.".into()),
         };
-        if matches!(op, "set" | "move" | "borrow" | "borrow_mut" | "write" | "drop") {
+        if matches!(
+            op,
+            "set" | "move" | "borrow" | "borrow_mut" | "write" | "drop"
+        ) {
             if let Ok(message) = &result {
                 // The first line describes the action; a move may also print Rust code.
                 if let Some(description) = message.lines().next() {
