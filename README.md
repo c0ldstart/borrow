@@ -29,6 +29,8 @@
   <img src="assets/borrow-demo.gif" alt="Animated terminal demo of borrowing and moving a value in Borrow" width="900">
 </p>
 
+Borrow is a learning simulator, so some behavior is simplified compared with Rust’s compiler.
+
 Create a value, borrow it, and try to move it:
 
 ```text
