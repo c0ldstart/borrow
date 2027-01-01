@@ -16,6 +16,13 @@
   <img src="https://img.shields.io/badge/MIT%20License-0078D4?style=plastic&logo=opensourceinitiative&logoColor=white" alt="MIT License">
 </p>
 
+## What you can do
+
+- Explore ownership, moves, and references interactively.
+- Learn through guided lessons and challenges.
+- Visualize owners and their active references.
+- Review your actions with the history command.
+
 ## Try it out
 
 <p align="center">
