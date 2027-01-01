@@ -104,6 +104,9 @@ Type `challenge` to see the list. Each challenge starts with its own practice sp
 
 ## Visualize references
 
+<details>
+<summary>See reference visualization</summary>
+
 The `state` command groups references under their owner. For example:
 
 ```text
@@ -119,7 +122,12 @@ Owners:
 
 Mutable references appear under their owner too. The display is a diagnostic view, so it can show a value while a mutable reference is active.
 
+</details>
+
 ## Action history
+
+<details>
+<summary>See action history</summary>
 
 Type `history` to see successful changes in order:
 
@@ -137,6 +145,8 @@ Action history:
 ```
 
 Failed commands and read-only commands aren't added to the timeline. Each workspace has its own in-memory history: lessons and challenges use separate histories, which are discarded when they end. History is not saved after Borrow exits.
+
+</details>
 
 ## Commands
 
@@ -165,6 +175,9 @@ Names start with a letter or underscore and can contain letters, numbers, and un
 
 ## Try mutable borrowing
 
+<details>
+<summary>See mutable borrowing</summary>
+
 ```text
 borrow> set message hello
 borrow> borrow_mut message edit
@@ -177,6 +190,8 @@ message owns "hello Rust"
 ```
 
 While the mutable reference exists, Borrow blocks direct reads through the owner and conflicting references.
+
+</details>
 
 ## How close is this to Rust?
 
