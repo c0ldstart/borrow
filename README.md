@@ -231,7 +231,7 @@ Found a security issue? Please see our [Security Policy](SECURITY.md) for report
 
 ## License
 
-Licensed under the [MIT License](LICENSE), so you can use, modify, and share Borrow with attribution.
+Licensed under the [MIT License](LICENSE.md), so you can use, modify, and share Borrow with attribution.
 
 
 <hr>
