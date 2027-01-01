@@ -18,6 +18,10 @@
 
 ## Try it out
 
+<p align="center">
+  <img src="assets/borrow-demo.gif" alt="Animated terminal demo of borrowing and moving a value in Borrow" width="900">
+</p>
+
 Create a value, borrow it, and try to move it:
 
 ```text
