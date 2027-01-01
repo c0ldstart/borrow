@@ -8,7 +8,7 @@
 <p align="center"><em>Learn Rust ownership and borrowing.</em></p>
 
 <p align="center">
-  An interactive Rust playground for exploring ownership, moves, and references, right from your terminal.
+  Experiment with values, references, and ownership rules directly in your terminal. Make a move, see what happens, and learn from the result.
 </p>
 
 <p align="center">
