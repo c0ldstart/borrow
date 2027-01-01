@@ -1,7 +1,11 @@
 <p align="center">
-<img src="assets/borrow-logo-white.svg" alt="Borrow logo" width="250">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/borrow-logo-white.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/borrow-logo-dark.svg">
+    <img src="assets/borrow-logo-dark.svg" alt="Borrow logo" width="250">
+  </picture>
+</p>
 
-    
 <h1 align="center">Borrow</h1>
 
 
