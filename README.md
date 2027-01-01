@@ -16,6 +16,43 @@
   <img src="https://img.shields.io/badge/MIT%20License-0078D4?style=plastic&logo=opensourceinitiative&logoColor=white" alt="MIT License">
 </p>
 
+## Try it out
+
+Create a value, borrow it, and try to move it:
+
+```text
+borrow> set a hello
+'a' owns "hello".
+
+borrow> borrow a r
+'r' is a shared reference to 'a'.
+
+borrow> move a b
+Error: Cannot move 'a' while it is borrowed.
+Active references: 'r' (shared).
+References must end before the owner can move. Run drop r, then try again.
+```
+
+The move is blocked because `r` still borrows `a`. Drop the reference, then try again:
+
+```text
+borrow> drop r
+Dropped 'r'.
+
+borrow> move a b
+Moved ownership from 'a' to 'b'.
+Rust equivalent: let b = a;
+
+borrow> state
+Owners:
+  b = "hello"
+
+Moved:
+  a (no longer owns a value)
+```
+
+After the move, `b` owns the value and `a` is marked as moved. Borrow also shows the equivalent Rust statement. Some names accepted by Borrow are Rust keywords; for those, it won't display an invalid Rust statement.
+
 ## Get started
 
 You'll need [Rust and Cargo](https://www.rust-lang.org/tools/install) installed.
@@ -53,43 +90,6 @@ challenge mutable
 ```
 
 Type `challenge` to see the list. Each challenge starts with its own practice space and checks your actions. Use `hint` for a clue, `state` to inspect your workspace, or `challenge stop` to leave early. Your regular workspace stays unchanged.
-
-## Try it out
-
-Create a value, borrow it, and try to move it:
-
-```text
-borrow> set a hello
-'a' owns "hello".
-
-borrow> borrow a r
-'r' is a shared reference to 'a'.
-
-borrow> move a b
-Error: Cannot move 'a' while it is borrowed.
-Active references: 'r' (shared).
-References must end before the owner can move. Run drop r, then try again.
-```
-
-The move is blocked because `r` still borrows `a`. Drop the reference, then try again:
-
-```text
-borrow> drop r
-Dropped 'r'.
-
-borrow> move a b
-Moved ownership from 'a' to 'b'.
-Rust equivalent: let b = a;
-
-borrow> state
-Owners:
-  b = "hello"
-
-Moved:
-  a (no longer owns a value)
-```
-
-After the move, `b` owns the value and `a` is marked as moved. Borrow also shows the equivalent Rust statement. Some names accepted by Borrow are Rust keywords; for those, it won't display an invalid Rust statement.
 
 ## Visualize references
 
